@@ -1,4 +1,11 @@
-# Esplora Block Explorer
+# Esplora Liquid Drivechain Explorer
+
+This repository is a standalone Esplora frontend adapted for the
+LayerTwoLabs-compatible Elements Drivechain. It adds a peg activity view for
+deposits, withdrawals, bundle commitments, and acknowledgements.
+
+For a complete setup using the newest published Elements node, see
+[Running with Elements Drivechain](RUNNING_WITH_ELEMENTS.md).
 
 [![build status](https://api.travis-ci.org/Blockstream/esplora.svg)](https://travis-ci.org/Blockstream/esplora)
 [![docker release](https://img.shields.io/docker/pulls/blockstream/esplora.svg)](https://hub.docker.com/r/blockstream/esplora)
@@ -6,7 +13,9 @@
 [![Pull Requests Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://makeapullrequest.com)
 [![IRC](https://img.shields.io/badge/chat-on%20freenode-brightgreen.svg)](https://webchat.freenode.net/?channels=bitcoin-explorers)
 
-Block explorer web interface based on the [esplora-electrs](https://github.com/Blockstream/electrs) HTTP API.
+Block explorer web interface based on the
+[drivechain-aware electrs backend](https://github.com/ekulkisnek/electrs-blockstream/tree/agent/drivechain-peg-lifecycle-indexing)
+HTTP API.
 
 Written as a single-page app in a reactive and functional style using
 [rxjs](https://github.com/ReactiveX/rxjs) and [cycle.js](https://cycle.js.org/).
