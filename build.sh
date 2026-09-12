@@ -31,9 +31,6 @@ cp -RL www/* $CUSTOM_ASSETS $DEST/
 # CSS customizations
 [ -n "$CUSTOM_CSS" ] && cat $CUSTOM_CSS >> $DEST/style.css
 
-# Index HTML
-pug client/index.pug -o $DEST
-
 # Open search (requires absolute CANONICAL_URL)
 if [ -n "$CANONICAL_URL" ]; then
   pug client/opensearch.pug -E xml -o $DEST
@@ -47,6 +44,10 @@ cat $DEST/style.css | node -p "require('cssjanus').transform(fs.readFileSync('/d
 (cd client && browserify --no-dedupe -p bundle-collapser/plugin src/run-browser.js \
   | ( [[ "$NODE_ENV" != "development" ]] && uglifyjs -cm || cat ) ) \
   > $DEST/app.js
+
+# Content-derived cache key: a new deployment must not reuse cached JS/CSS.
+export ASSET_VERSION=$(node -e 'const fs=require("fs"),c=require("crypto");const h=c.createHash("sha256");for(const f of process.argv.slice(1)) h.update(fs.readFileSync(f));process.stdout.write(h.digest("hex"))' "$DEST/app.js" "$DEST/style.css" "$DEST/style-rtl.css")
+pug client/index.pug -o "$DEST"
 
 # Pre-render notfound.html
 babel-node render-view.js '{"view":"error","error":"Page Not Found"}' > $DEST/notfound.html

@@ -34,7 +34,7 @@ export default ({ t, addr, addrQR, addrTxs, goAddr, openTx, spends, tipHeight, l
   const display_addr = addr.display_addr
       // in elements mode, only show QR codes for confidential addresses
       , is_confidential = process.env.IS_ELEMENTS && !!goAddr.confidential_addr
-      , show_qr = !process.env.IS_ELEMENTS || is_confidential
+      , show_qr = process.env.IS_ALPHA || !process.env.IS_ELEMENTS || is_confidential
 
   return layout(
     [

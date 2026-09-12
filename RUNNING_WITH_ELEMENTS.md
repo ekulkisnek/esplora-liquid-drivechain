@@ -1,4 +1,7 @@
-# Running with the newest Elements Drivechain node
+# Historical Signet deployment — NOT current Alpha instructions
+
+Do not use this historical guide for the live Alpha chain. Its release, genesis,
+asset and parent settings are incompatible. See [ALPHA.md](ALPHA.md).
 
 This guide runs the explorer against the newest published canonical Elements
 Drivechain release:

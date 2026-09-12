@@ -11,6 +11,19 @@ import urllib.request
 
 class EsploraHandler(http.server.SimpleHTTPRequestHandler):
     api_base = ""
+    # Hex-encoded transactions are at most twice the Alpha block weight ceiling.
+    max_body = 12_000_000
+
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(30)
+
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "same-origin")
+        if urllib.parse.urlsplit(self.path).path in ("/", "/index.html", "/notfound.html"):
+            self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
 
     def do_GET(self):
         if self.path == "/api" or self.path.startswith("/api/"):
@@ -27,10 +40,10 @@ class EsploraHandler(http.server.SimpleHTTPRequestHandler):
         super().do_HEAD()
 
     def do_POST(self):
-        if self.path == "/api" or self.path.startswith("/api/"):
+        if self.path == "/api/tx":
             self.proxy_api()
             return
-        self.send_error(405, "POST is only available under /api")
+        self.send_error(405, "Only POST /api/tx is available")
 
     def use_spa_fallback(self):
         request_path = urllib.parse.urlsplit(self.path).path
@@ -41,7 +54,25 @@ class EsploraHandler(http.server.SimpleHTTPRequestHandler):
 
     def proxy_api(self):
         suffix = self.path[4:] or "/"
-        length = int(self.headers.get("Content-Length", "0"))
+        if urllib.parse.urlsplit(suffix).path == "/broadcast":
+            self.send_error(405, "Use POST /api/tx")
+            return
+        if self.headers.get("Transfer-Encoding"):
+            self.send_error(400, "Chunked requests are unsupported")
+            return
+        try:
+            lengths = self.headers.get_all("Content-Length", [])
+            if len(lengths) > 1:
+                raise ValueError()
+            length = int(lengths[0]) if lengths else 0
+            if length < 0:
+                raise ValueError()
+        except ValueError:
+            self.send_error(400, "Invalid Content-Length")
+            return
+        if length > self.max_body:
+            self.send_error(413)
+            return
         body = self.rfile.read(length) if length else None
         headers = {}
         for name in ("Accept", "Content-Type"):
@@ -81,8 +112,8 @@ class EsploraHandler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(payload)
-        except urllib.error.URLError as error:
-            self.send_error(502, f"Esplora API unavailable: {error.reason}")
+        except (urllib.error.URLError, TimeoutError, OSError):
+            self.send_error(502, "Esplora index unavailable")
 
 
 def main():

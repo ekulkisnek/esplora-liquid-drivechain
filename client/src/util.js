@@ -103,7 +103,8 @@ export const processGoAddr =
     }
 
 export const makeAddressQR = addr => {
-  let qrstr = `${qrPrefix}:${addr}`
+  // Alpha has no registered payment URI scheme: encode the actual address.
+  let qrstr = process.env.IS_ALPHA ? addr : `${qrPrefix}:${addr}`
   return qrcode.toDataURL(
     // upper-case bech32 addresses to enable the compact qr encoding mode
     reBech32.test(addr) ? qrstr.toUpperCase() : qrstr

@@ -17,7 +17,7 @@ const apiBase = (process.env.API_URL || '/api').replace(/\/+$/, '')
 const titleDriver = title$ => O.from(title$)
   .subscribe(title => document.title = title ? `${title} · ${initTitle}` : initTitle)
 
-const blindingDriver = process.env.IS_ELEMENTS
+const blindingDriver = process.env.IS_ELEMENTS && !process.env.IS_ALPHA
   ? require('./driver/blinding')
   : _ => O.empty()
 

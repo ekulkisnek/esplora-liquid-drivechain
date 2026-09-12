@@ -1,0 +1,24 @@
+[Unit]
+Description=Alpha Esplora static site and restricted transaction API gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+ExecStart=/usr/bin/python3 -B /opt/ecx-alpha-explorer/serve.py --root /opt/ecx-alpha-explorer/dist --listen 127.0.0.1 --port 3005 --api http://127.0.0.1:3004
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=256M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

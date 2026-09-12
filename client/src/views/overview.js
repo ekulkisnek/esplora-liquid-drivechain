@@ -5,6 +5,7 @@ import {
 import { ElapsedTime } from "../components/elapsed-time";
 import { InfoCard } from "../components/info-card";
 import { ReferenceLineChart } from "../components/reference-line-chart";
+import { isBitcoinNetwork } from "../lib/network";
 
 const staticRoot = process.env.STATIC_ROOT || "";
 const DEFAULT_MEMPOOL_LIMIT_BYTES = 300 * 1000 * 1000;
@@ -84,7 +85,7 @@ export const overview = ({
   const chartPrices = getChartPrices(bitcoinMarketChart);
   const currentBitcoinPrice = getLatestPrice(bitcoinMarketChart);
   const recommendedFeeUsd = estimateNativeSegwitFeeUsd(
-    currentBitcoinPrice,
+    isBitcoinNetwork ? currentBitcoinPrice : null,
     feeEst,
   );
   const mempoolUsage = getMempoolUsage(mempool);
@@ -104,7 +105,9 @@ export const overview = ({
           title="Time since last block"
           tooltip={{
             iconSrc: `${staticRoot}img/icons/tooltip.svg`,
-            text: "Elapsed time since the last block confirmed. Bitcoin targets one every ~10 minutes.",
+            text: isBitcoinNetwork
+              ? "Elapsed time since the last block confirmed. Bitcoin targets one every ~10 minutes."
+              : "Elapsed time since the last confirmed sidechain block. Inclusion depends on successful parent-chain BMM confirmation.",
           }}
           value={
             latestBlock ? <ElapsedTime timestamp={latestBlock.timestamp} /> : ""
@@ -151,7 +154,7 @@ export const overview = ({
           }
         />
 
-        <InfoCard
+        {isBitcoinNetwork ? <InfoCard
           title="Bitcoin"
           iconSrc={`${staticRoot}img/icons/Bitcoin-menu-logo.svg`}
           headerValue={formatUsd(currentBitcoinPrice)}
@@ -163,7 +166,7 @@ export const overview = ({
               values={chartPrices}
             />
           }
-        />
+        /> : null}
       </div>
     </div>
   );

@@ -111,7 +111,7 @@ export default function main({ DOM, HTTP, route, storage, scanner: scan$, search
     , limit: +loc.query.limit || 50,
     }))
   , goPegs$ = !process.env.IS_ELEMENTS ? O.empty() : route('/pegs')
-  , blindingReq$ = !(process.env.IS_ELEMENTS && process.browser) ? O.empty()
+  , blindingReq$ = !(process.env.IS_ELEMENTS && !process.env.IS_ALPHA && process.browser) ? O.empty()
       : page$.map(loc => loc.hash.startsWith('#blinded=') ? loc.hash.substr(9) : null)
   // End Elements only
 
@@ -466,13 +466,13 @@ export default function main({ DOM, HTTP, route, storage, scanner: scan$, search
     , tickWhileViewing(60000, 'dashBoard', view$)
         .flatMap(_ =>          [{ category: 'fee-est',    method: 'GET', path: '/fee-estimates', bg: true }
                               , { category: 'mempool',    method: 'GET', path: '/mempool', bg: true }
-                              , { category: 'bitcoin-market-chart', method: 'GET', path: bitcoinMarketChartUrl, bg: true }])
+                              , ...(isBitcoinNetwork ? [{ category: 'bitcoin-market-chart', method: 'GET', path: bitcoinMarketChartUrl, bg: true }] : [])])
 
     , goHome$.flatMap(_ =>  [{ category: 'blocks',    method: 'GET', path: '/blocks' }
                               , { category: 'recent',    method: 'GET', path: '/mempool/recent' }
                               , { category: 'fee-est',    method: 'GET', path: '/fee-estimates' }
                               , { category: 'mempool',    method: 'GET', path: '/mempool' }
-                              , { category: 'bitcoin-market-chart', method: 'GET', path: bitcoinMarketChartUrl, bg: true }])
+                              , ...(isBitcoinNetwork ? [{ category: 'bitcoin-market-chart', method: 'GET', path: bitcoinMarketChartUrl, bg: true }] : [])])
     //
     // elements/liquid only
     //
